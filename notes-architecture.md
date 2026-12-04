@@ -39,10 +39,10 @@ src/app/\
   ├── services/                 (Outils de gestion des données principaux)\
   │   └── data.service.ts\      (DataService utilisant un Singleton pattern et un Proxy pattern pour mise en cache)
   └── models/                   (Classes et Interfaces pour un typage strict)\
-      ├── Entities/             (Modèles proches de la base de données : sources de vérités)\
-      │   ├── Olympic.ts\
-      │   └── Participation.ts\
-      └── ViewModel/            (Modèles proches des données nécessaire à l'UI)
+      ├── entities/             (Modèles proches de la base de données : sources de vérités)\
+      │   ├── olympic.ts\
+      │   └── participation.ts\
+      └── viewModel/            (Modèles proches des données nécessaire à l'UI)
 
 # Anti-pattern relevés :
 Dans home.component.ts :

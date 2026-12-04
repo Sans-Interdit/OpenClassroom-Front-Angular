@@ -1,66 +1,97 @@
-import {HttpClient, HttpErrorResponse} from '@angular/common/http';
-import {Component, OnInit} from '@angular/core';
-import {ActivatedRoute, ParamMap, Router} from '@angular/router';
-import Chart from 'chart.js/auto';
-
+import { Component, computed, effect, inject, OnInit } from "@angular/core";
+import { ActivatedRoute, Router, RouterLink } from "@angular/router";
+import { StatItem } from "../../models/ViewModel/stat-item";
+import { HeaderComponent } from "../../shared/header/header.component";
+import Chart from "chart.js/auto";
+import { DataService } from "../../services/data.service";
+import { toSignal } from "@angular/core/rxjs-interop";
+import { map } from "rxjs";
+import { Olympic } from "../../models/Entities/olympic";
+import { Participation } from "../../models/Entities/participation";
 
 @Component({
-  selector: 'app-country',
-  templateUrl: './country.component.html',
-  styleUrls: ['./country.component.scss']
+  selector: "app-country",
+  imports: [HeaderComponent, RouterLink],
+  standalone: true,
+  templateUrl: "./country.component.html",
+  styleUrls: ["./country.component.scss"],
 })
 export class CountryComponent implements OnInit {
-  private olympicUrl = './assets/mock/olympic.json';
+  private readonly dataService = inject(DataService);
   public lineChart!: Chart<"line", string[], number>;
-  public titlePage: string = '';
-  public totalEntries: any = 0;
-  public totalMedals: number = 0;
-  public totalAthletes: number = 0;
+
+  private readonly countryName = toSignal(
+    this.route.paramMap.pipe(map((params) => params.get("countryName"))),
+    { initialValue: null },
+  );
+
+  readonly titlePage = computed(() => this.countryName() ?? "");
+
+  readonly country = computed<Olympic | undefined>(() =>
+    this.dataService.olympics().find((olympic) =>
+      olympic.country == this.countryName()
+    )
+  );
+  readonly totalEntries = computed(() => this.country()?.participations.length);
+  readonly totalMedals = computed(() =>
+    this.country()?.participations.reduce(
+      (prevValue: number, participation: Participation) =>
+        prevValue + participation.medalsCount,
+      0,
+    )
+  );
+  readonly totalAthletes = computed(() =>
+    this.country()?.participations.reduce(
+      (prevValue: number, participation: Participation) =>
+        prevValue + participation.athleteCount,
+      0,
+    )
+  );
+
+  readonly countryStats = computed<StatItem[]>(() => [
+    { label: "Number of entries", value: this.totalEntries() ?? 0 },
+    { label: "Total Number of medals", value: this.totalMedals() ?? 0 },
+    { label: "Total Number of athletes", value: this.totalAthletes() ?? 0 },
+  ]);
+
   public error!: string;
 
-  constructor(private route: ActivatedRoute, private router: Router, private http: HttpClient) {
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+  ) {
+    effect(() => {
+      if (this.countryName() && !this.country()) {
+        router.navigate(["/not-found"]);
+      }
+    });
   }
 
   ngOnInit() {
-    let countryName: string | null = null
-    this.route.paramMap.subscribe((param: ParamMap) => countryName = param.get('countryName'));
-    this.http.get<any[]>(this.olympicUrl).pipe().subscribe(
-      (data) => {
-        if (data && data.length > 0) {
-          const selectedCountry = data.find((i: any) => i.country === countryName);
-          this.titlePage = selectedCountry.country;
-          const participations = selectedCountry?.participations.map((i: any) => i);
-          this.totalEntries = participations?.length ?? 0;
-          const years = selectedCountry?.participations.map((i: any) => i.year) ?? [];
-          const medals = selectedCountry?.participations.map((i: any) => i.medalsCount.toString()) ?? [];
-          this.totalMedals = medals.reduce((accumulator: any, item: any) => accumulator + parseInt(item), 0);
-          const nbAthletes = selectedCountry?.participations.map((i: any) => i.athleteCount.toString()) ?? []
-          this.totalAthletes = nbAthletes.reduce((accumulator: any, item: any) => accumulator + parseInt(item), 0);
-          this.buildChart(years, medals);
-        }
-      },
-      (error: HttpErrorResponse) => {
-        this.error = error.message
-      }
-    );
+    const years = this.country()?.participations.map((i: any) => i.year) ?? [];
+    const medals =
+      this.country()?.participations.map((i: any) =>
+        i.medalsCount.toString()
+      ) ?? [];
+    this.buildChart(years, medals);
   }
 
   buildChart(years: number[], medals: string[]) {
     const lineChart = new Chart("countryChart", {
-      type: 'line',
+      type: "line",
       data: {
         labels: years,
         datasets: [
           {
             label: "medals",
             data: medals,
-            backgroundColor: '#0b868f'
+            backgroundColor: "#0b868f",
           },
-        ]
+        ],
       },
       options: {
-        aspectRatio: 2.5
-      }
+        aspectRatio: 2.5,
+      },
     });
     this.lineChart = lineChart;
   }

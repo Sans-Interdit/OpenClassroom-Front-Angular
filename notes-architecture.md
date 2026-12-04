@@ -33,15 +33,20 @@ export interface Olympic {
 # Architecture envisagée :
 
 src/app/\
-  ├── shared/    (UI : angular components)\
+  ├── shared/                   (UI à réutiliser entre les pages : composants Angular)\
   │   └── header/\
-  ├── pages/     (UI : angular components)\
-  ├── services/  (singleton pattern + proxy pattern / cache)\
-  │   └── data.service.ts\
-  └── models/    (constructor pattern?)\
-      ├── Entities/\
+  ├── pages/                    (UI principaux, liés aux routes : composants Angular)\
+  ├── services/                 (Outils de gestion des données principaux)\
+  │   └── data.service.ts\      (DataService utilisant un Singleton pattern et un Proxy pattern pour mise en cache)
+  └── models/                   (Classes et Interfaces pour un typage strict)\
+      ├── Entities/             (Modèles proches de la base de données : sources de vérités)\
       │   ├── Olympic.ts\
       │   └── Participation.ts\
-      └── ViewModel/
+      └── ViewModel/            (Modèles proches des données nécessaire à l'UI)
 
 # Anti-pattern relevés :
+Dans home.component.ts :
+![Anti-pattern home](docs/anti-pattern-home.png "Anti-pattern home")
+
+Dans country.component.ts :
+![Anti-pattern country](docs/anti-pattern-country.png "Anti-pattern country")

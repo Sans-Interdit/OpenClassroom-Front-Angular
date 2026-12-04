@@ -1,7 +1,7 @@
 import { Component, computed, inject, OnInit, effect } from "@angular/core";
 import { Router } from "@angular/router";
 import Chart from "chart.js/auto";
-import { StatItem } from "../../models/ViewModel/stat-item";
+import { StatItem } from "../../models/view-model/stat-item";
 import { DataService } from "../../services/data.service";
 import { Olympic } from "../../models/Entities/olympic";
 import { Participation } from "../../models/Entities/participation";

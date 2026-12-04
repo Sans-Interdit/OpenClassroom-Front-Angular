@@ -1,6 +1,6 @@
 import { Component, computed, effect, inject, OnInit } from "@angular/core";
 import { ActivatedRoute, Router, RouterLink } from "@angular/router";
-import { StatItem } from "../../models/ViewModel/stat-item";
+import { StatItem } from "../../models/view-model/stat-item";
 import { HeaderComponent } from "../../shared/header/header.component";
 import Chart from "chart.js/auto";
 import { DataService } from "../../services/data.service";
@@ -54,6 +54,18 @@ export class CountryComponent implements OnInit {
     { label: "Total Number of athletes", value: this.totalAthletes() ?? 0 },
   ]);
 
+  readonly years = computed<number[]>(() =>
+    this.country()?.participations.map((participation: Participation) =>
+      participation.year
+    ) ?? []
+  );
+
+  readonly medals = computed<string[]>(() =>
+    this.country()?.participations.map((participation: Participation) =>
+      participation.medalsCount.toString()
+    ) ?? []
+  );
+
   public error!: string;
 
   constructor(
@@ -68,12 +80,7 @@ export class CountryComponent implements OnInit {
   }
 
   ngOnInit() {
-    const years = this.country()?.participations.map((i: any) => i.year) ?? [];
-    const medals =
-      this.country()?.participations.map((i: any) =>
-        i.medalsCount.toString()
-      ) ?? [];
-    this.buildChart(years, medals);
+    this.buildChart(this.years(), this.medals());
   }
 
   buildChart(years: number[], medals: string[]) {

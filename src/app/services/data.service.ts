@@ -1,6 +1,6 @@
 import { signal, inject, Injectable } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
-import { Olympic } from "../models/Entities/olympic";
+import { Olympic } from "../models/entities/olympic";
 
 @Injectable({ providedIn: "root" })
 export class DataService {

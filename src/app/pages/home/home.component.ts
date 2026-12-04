@@ -3,8 +3,8 @@ import { Router } from "@angular/router";
 import Chart from "chart.js/auto";
 import { StatItem } from "../../models/view-model/stat-item";
 import { DataService } from "../../services/data.service";
-import { Olympic } from "../../models/Entities/olympic";
-import { Participation } from "../../models/Entities/participation";
+import { Olympic } from "../../models/entities/olympic";
+import { Participation } from "../../models/entities/participation";
 
 @Component({
   selector: "app-home",

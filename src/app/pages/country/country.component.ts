@@ -6,8 +6,8 @@ import Chart from "chart.js/auto";
 import { DataService } from "../../services/data.service";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { map } from "rxjs";
-import { Olympic } from "../../models/Entities/olympic";
-import { Participation } from "../../models/Entities/participation";
+import { Olympic } from "../../models/entities/olympic";
+import { Participation } from "../../models/entities/participation";
 
 @Component({
   selector: "app-country",

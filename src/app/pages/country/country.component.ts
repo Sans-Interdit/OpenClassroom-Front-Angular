@@ -33,9 +33,14 @@ export class CountryComponent implements OnInit {
   private lineChart?: Chart<"line", string[], number>;
 
   readonly isLoading = this.dataService.isLoading;
+  readonly isError = this.dataService.isError;
 
   private readonly notFoundEffect = effect(() => {
     const canvas = this.lineChartCanvas()?.nativeElement;
+    if (this.isError()) {
+      return;
+    }
+
     if (!this.isLoading() && !this.country()) {
       this.router.navigate(["/not-found"]);
       return;

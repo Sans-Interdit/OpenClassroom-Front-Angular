@@ -1,21 +1,24 @@
 <div>
-  <app-header [title]="titlePage()" [stats]="countryStats()"></app-header>
-  <div class="chart-container wrapper-container">
-    <div class="container">
-      @if (isLoading()) {
-        <div class="spinner-wrapper">
-          <div
-            class="spinner"
-            role="status"
-            aria-label="Chargement en cours"
-          ></div>
-        </div>
-      } @else {
+  @if (isLoading()) {
+    <div class="spinner-wrapper">
+      <div class="spinner" role="status" aria-label="Chargement en cours"></div>
+    </div>
+  } @else if (isError()) {
+    <div class="center">
+      <h2>
+        Ces données sont actuellement indisponible, veuillez réessayer plus tard
+      </h2>
+    </div>
+  } @else {
+    <app-header [title]="titlePage()" [stats]="countryStats()"></app-header>
+    <div class="chart-container wrapper-container">
+      <div class="container">
         <canvas #lineChartCanvas id="countryChart"></canvas>
         <h2>Dates</h2>
-      }
+      </div>
     </div>
-  </div>
+  }
+
   <div class="center">
     <a routerLink="">Retourner au dashboard</a>
   </div>

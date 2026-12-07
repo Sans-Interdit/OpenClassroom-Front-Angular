@@ -30,6 +30,7 @@ export class HomeComponent implements OnInit {
   readonly titlePage = "Medals per Country";
 
   readonly isLoading = this.dataService.isLoading;
+  readonly isError = this.dataService.isError;
 
   private readonly pieChartEffect = effect(() => {
     const canvas = this.pieChartCanvas()?.nativeElement;

@@ -2,11 +2,21 @@
   <app-header [title]="titlePage()" [stats]="countryStats()"></app-header>
   <div class="chart-container wrapper-container">
     <div class="container">
-      <canvas id="countryChart">{{ lineChart }}</canvas>
-      <h2>Date</h2>
+      @if (isLoading()) {
+        <div class="spinner-wrapper">
+          <div
+            class="spinner"
+            role="status"
+            aria-label="Chargement en cours"
+          ></div>
+        </div>
+      } @else {
+        <canvas #lineChartCanvas id="countryChart"></canvas>
+        <h2>Dates</h2>
+      }
     </div>
   </div>
   <div class="center">
-    <a routerLink="">Go back</a>
+    <a routerLink="">Retourner au dashboard</a>
   </div>
 </div>

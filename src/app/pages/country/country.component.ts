@@ -1,13 +1,21 @@
-import { Component, computed, effect, inject, OnInit } from "@angular/core";
+import {
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  OnInit,
+  viewChild,
+} from "@angular/core";
 import { ActivatedRoute, Router, RouterLink } from "@angular/router";
-import { StatItem } from "../../models/ViewModel/stat-item";
+import { StatItem } from "../../models/view-model/stat-item";
 import { HeaderComponent } from "../../shared/header/header.component";
 import Chart from "chart.js/auto";
 import { DataService } from "../../services/data.service";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { map } from "rxjs";
-import { Olympic } from "../../models/Entities/olympic";
-import { Participation } from "../../models/Entities/participation";
+import { Olympic } from "../../models/entities/olympic";
+import { Participation } from "../../models/entities/participation";
 
 @Component({
   selector: "app-country",
@@ -18,7 +26,27 @@ import { Participation } from "../../models/Entities/participation";
 })
 export class CountryComponent implements OnInit {
   private readonly dataService = inject(DataService);
-  public lineChart!: Chart<"line", string[], number>;
+  private readonly router = inject(Router);
+  private readonly lineChartCanvas = viewChild<ElementRef<HTMLCanvasElement>>(
+    "lineChartCanvas",
+  );
+  private lineChart?: Chart<"line", string[], number>;
+
+  readonly isLoading = this.dataService.isLoading;
+
+  private readonly notFoundEffect = effect(() => {
+    const canvas = this.lineChartCanvas()?.nativeElement;
+    if (!this.isLoading() && !this.country()) {
+      this.router.navigate(["/not-found"]);
+      return;
+    }
+
+    if (!canvas) {
+      return;
+    }
+
+    this.buildChart(canvas, this.years(), this.medals());
+  });
 
   private readonly countryName = toSignal(
     this.route.paramMap.pipe(map((params) => params.get("countryName"))),
@@ -54,30 +82,40 @@ export class CountryComponent implements OnInit {
     { label: "Total Number of athletes", value: this.totalAthletes() ?? 0 },
   ]);
 
+  readonly years = computed<number[]>(() =>
+    this.country()?.participations.map((participation: Participation) =>
+      participation.year
+    ) ?? []
+  );
+
+  readonly medals = computed<string[]>(() => {
+    const counts = this.country()?.participations.map(
+      (participation: Participation) => participation.medalsCount,
+    ) ?? [];
+
+    if (counts.length === 0) {
+      return [];
+    }
+
+    const min = Math.min(...counts);
+    const max = Math.max(...counts);
+
+    return [...counts, max + 2, min - 2].map((value) => value.toString());
+  });
+
   public error!: string;
 
   constructor(
     private route: ActivatedRoute,
-    private router: Router,
   ) {
-    effect(() => {
-      if (this.countryName() && !this.country()) {
-        router.navigate(["/not-found"]);
-      }
-    });
   }
 
   ngOnInit() {
-    const years = this.country()?.participations.map((i: any) => i.year) ?? [];
-    const medals =
-      this.country()?.participations.map((i: any) =>
-        i.medalsCount.toString()
-      ) ?? [];
-    this.buildChart(years, medals);
+    this.dataService.loadOlympics();
   }
 
-  buildChart(years: number[], medals: string[]) {
-    const lineChart = new Chart("countryChart", {
+  buildChart(canvas: HTMLCanvasElement, years: number[], medals: string[]) {
+    this.lineChart = new Chart("countryChart", {
       type: "line",
       data: {
         labels: years,
@@ -91,8 +129,12 @@ export class CountryComponent implements OnInit {
       },
       options: {
         aspectRatio: 2.5,
+        plugins: {
+          legend: {
+            onClick: () => {},
+          },
+        },
       },
     });
-    this.lineChart = lineChart;
   }
 }

@@ -2,5 +2,11 @@
 <hr />
 <div class="content">
   <app-header [title]="titlePage" [stats]="overviewStats()"></app-header>
-  <canvas id="DashboardPieChart">{{ pieChart }}</canvas>
+  @if (isLoading()) {
+    <div class="spinner-wrapper">
+      <div class="spinner" role="status" aria-label="Chargement en cours"></div>
+    </div>
+  } @else {
+    <canvas #pieChartCanvas id="DashboardPieChart"></canvas>
+  }
 </div>

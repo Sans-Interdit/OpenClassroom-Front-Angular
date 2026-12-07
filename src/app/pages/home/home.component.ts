@@ -1,10 +1,18 @@
-import { Component, computed, inject, OnInit, effect } from "@angular/core";
+import {
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  OnInit,
+  viewChild,
+} from "@angular/core";
 import { Router } from "@angular/router";
 import Chart from "chart.js/auto";
-import { StatItem } from "../../models/ViewModel/stat-item";
+import { StatItem } from "../../models/view-model/stat-item";
 import { DataService } from "../../services/data.service";
-import { Olympic } from "../../models/Entities/olympic";
-import { Participation } from "../../models/Entities/participation";
+import { Olympic } from "../../models/entities/olympic";
+import { Participation } from "../../models/entities/participation";
 
 @Component({
   selector: "app-home",
@@ -13,9 +21,32 @@ import { Participation } from "../../models/Entities/participation";
 })
 export class HomeComponent implements OnInit {
   private readonly dataService = inject(DataService);
-  public pieChart!: Chart<"pie", number[], string>;
+  private readonly router = inject(Router);
+  private readonly pieChartCanvas = viewChild<ElementRef<HTMLCanvasElement>>(
+    "pieChartCanvas",
+  );
+  private pieChart?: Chart<"pie", number[], string>;
 
   readonly titlePage = "Medals per Country";
+
+  readonly isLoading = this.dataService.isLoading;
+
+  private readonly pieChartEffect = effect(() => {
+    const canvas = this.pieChartCanvas()?.nativeElement;
+    const countries = this.countries();
+    const totalMedals = this.totalMedals();
+    if (
+      !canvas || countries.length === 0 || totalMedals.length === 0
+    ) {
+      return;
+    }
+    this.pieChart?.destroy();
+    this.buildPieChart(
+      canvas,
+      countries,
+      totalMedals,
+    );
+  });
 
   readonly countries = computed<string[]>(() =>
     this.dataService.olympics().map((olympic: Olympic) => olympic.country)
@@ -51,20 +82,27 @@ export class HomeComponent implements OnInit {
 
   public error!: string;
 
-  constructor(private router: Router) {
-    effect(() => {
-      if (this.countries().length != 0 && this.totalMedals().length != 0) {
-        this.buildPieChart(this.countries(), this.totalMedals());
-      }
-    });
-  }
-
   ngOnInit() {
     this.dataService.loadOlympics();
   }
 
-  buildPieChart(countries: string[], sumOfAllMedalsYears: number[]) {
-    const pieChart = new Chart("DashboardPieChart", {
+  private destroyPieChart() {
+    if (this.pieChart) {
+      this.pieChart.destroy();
+      this.pieChart = undefined;
+    }
+  }
+
+  ngOnDestroy() {
+    this.destroyPieChart();
+  }
+
+  buildPieChart(
+    canvas: HTMLCanvasElement,
+    countries: string[],
+    sumOfAllMedalsYears: number[],
+  ) {
+    this.pieChart = new Chart(canvas, {
       type: "pie",
       data: {
         labels: countries,
@@ -84,24 +122,25 @@ export class HomeComponent implements OnInit {
       },
       options: {
         onClick: (e) => {
-          if (e.native) {
-            const points = pieChart.getElementsAtEventForMode(
-              e.native,
-              "point",
-              { intersect: true },
-              true,
-            );
-            if (points.length) {
-              const firstPoint = points[0];
-              const countryName = pieChart.data.labels
-                ? pieChart.data.labels[firstPoint.index]
-                : "";
-              this.router.navigate(["country", countryName]);
-            }
+          if (!e.native || !this.pieChart) {
+            return;
+          }
+          const points = this.pieChart.getElementsAtEventForMode(
+            e.native,
+            "point",
+            { intersect: true },
+            true,
+          );
+          if (points.length === 0) {
+            return;
+          }
+          const firstPoint = points[0];
+          const countryName = this.pieChart.data.labels?.[firstPoint.index];
+          if (countryName) {
+            void this.router.navigate(["country", countryName]);
           }
         },
       },
     });
-    this.pieChart = pieChart;
   }
 }

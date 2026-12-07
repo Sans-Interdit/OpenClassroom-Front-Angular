@@ -27,6 +27,7 @@ import { Participation } from "../../models/entities/participation";
 export class CountryComponent implements OnInit {
   private readonly dataService = inject(DataService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly lineChartCanvas = viewChild<ElementRef<HTMLCanvasElement>>(
     "lineChartCanvas",
   );
@@ -35,7 +36,7 @@ export class CountryComponent implements OnInit {
   readonly isLoading = this.dataService.isLoading;
   readonly isError = this.dataService.isError;
 
-  private readonly notFoundEffect = effect(() => {
+  private readonly lineChartEffect = effect(() => {
     const canvas = this.lineChartCanvas()?.nativeElement;
     if (this.isError()) {
       return;
@@ -109,11 +110,6 @@ export class CountryComponent implements OnInit {
   });
 
   public error!: string;
-
-  constructor(
-    private route: ActivatedRoute,
-  ) {
-  }
 
   ngOnInit() {
     this.dataService.loadOlympics();

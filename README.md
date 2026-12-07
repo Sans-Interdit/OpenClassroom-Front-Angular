@@ -32,3 +32,6 @@ Aperçu rapide de l'organisation du code :
 - `src/app/models/` : structures de données et modèles d'affichage
 
 Pour le détail de l'organisation, des signaux et des choix de conception, voir [`ARCHITECTURE.md`](./ARCHITECTURE.md).
+
+## Limites actuelles
+Le projet a été prévu pour l'implémentation future d'un backend pour la récupération des données, mais certaines fonctionnalités comme l'ajout d'un DTO à ce front-end restent à prévoir.

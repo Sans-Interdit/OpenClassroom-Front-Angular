@@ -23,14 +23,17 @@ export class DataService {
         this.loadingState.set(true);
         this.errorState.set(false);
 
-        this.http.get<Olympic[]>(this.olympicUrl).pipe(
-            delay(1000),
-            switchMap(() =>
-                throwError(() =>
-                    new Error("Erreur simulée chargement Olympics")
-                )
-            ),
-        ).subscribe({
+        this.http.get<Olympic[]>(this.olympicUrl)
+        // ----- add delay & error for tests ----
+        // .pipe(
+        //     delay(1000),
+        //     switchMap(() =>
+        //         throwError(() =>
+        //             new Error("Erreur simulée chargement Olympics")
+        //         )
+        //     ),
+        // )
+        .subscribe({
             next: (data) => {
                 this.olympicsState.set(data ?? []);
                 this.loadingState.set(false);

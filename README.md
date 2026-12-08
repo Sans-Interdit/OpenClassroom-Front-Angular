@@ -35,3 +35,9 @@ Pour le détail de l'organisation, des signaux et des choix de conception, voir 
 
 ## Limites actuelles
 Le projet a été prévu pour l'implémentation future d'un backend pour la récupération des données, mais certaines fonctionnalités comme l'ajout d'un DTO à ce front-end restent à prévoir.
+
+# Captures d'ecrans de l'UI (desktop et mobile) :
+![Dashboard desktop](docs/screenshots/dashboard_desktop.png "Dashboard desktop")
+![Country desktop](docs/screenshots/country_desktop.png "Country desktop")
+![Dashboard mobile](docs/screenshots/dashboard_mobile.png "Dashboard mobile")
+![Country mobile](docs/screenshots/country_mobile.png "Country mobile")

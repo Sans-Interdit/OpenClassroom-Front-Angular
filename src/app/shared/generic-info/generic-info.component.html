@@ -1,0 +1,9 @@
+<div class="center">
+  @if (icon()) {
+    <span style="font-size: xx-large; color: rgb(200, 0, 0);" class="material-symbols-outlined">{{ icon() }}</span>
+  }
+  <h2 style="font-size: xx-large; color: rgb(200, 0, 0);">{{ title() }}</h2>
+  @if (description()) {
+    <p style="font-size: x-large;">{{ description() }}</p>
+  }
+</div>

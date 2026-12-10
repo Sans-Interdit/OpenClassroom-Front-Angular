@@ -18,9 +18,10 @@
 
 .split {
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
     justify-content: center;
-    gap: 20px;
+    align-items: center;
+    gap: 10px;
     margin: 5px;
 
     div {

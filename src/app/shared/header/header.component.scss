@@ -1,3 +1,13 @@
 .title-page{
     font-size:x-large;
 }
+
+.stat-box{
+    width: 150px;
+}
+
+@media (min-width: 767px) {
+  .split {
+    flex-direction: row;
+  }
+}

@@ -8,11 +8,12 @@ import {
   viewChild,
 } from "@angular/core";
 import { Router } from "@angular/router";
-import Chart from "chart.js/auto";
+// import Chart from "chart.js/auto";
 import { StatItem } from "../../models/view-model/stat-item";
 import { DataService } from "../../services/data.service";
 import { Olympic } from "../../models/entities/olympic";
 import { Participation } from "../../models/entities/participation";
+import * as echarts from "echarts";
 
 @Component({
   selector: "app-home",
@@ -22,74 +23,58 @@ import { Participation } from "../../models/entities/participation";
 export class HomeComponent implements OnInit {
   private readonly dataService = inject(DataService);
   private readonly router = inject(Router);
-  private readonly pieChartCanvas = viewChild<ElementRef<HTMLCanvasElement>>(
-    "pieChartCanvas",
+  private readonly pieChartContainer = viewChild<ElementRef<HTMLDivElement>>(
+    "pieChartContainer",
   );
-  private pieChart?: Chart<"pie", number[], string>;
+  private pieChart?: echarts.ECharts;
 
   readonly titlePage = "Medals per Country";
 
-  readonly isLoading = this.dataService.isLoading;
-  readonly isError = this.dataService.isError;
+  readonly isLoading = this.dataService.isLoading("dashboard");
+  readonly isError = this.dataService.hasError("dashboard");
 
   private readonly pieChartEffect = effect(() => {
-    const canvas = this.pieChartCanvas()?.nativeElement;
-    const countries = this.countries();
-    const totalMedals = this.totalMedals();
+    const canvas = this.pieChartContainer()?.nativeElement;
+    const countries = this.dataService.dashboardInfos()?.countries;
+    const totalMedals = this.dataService.dashboardInfos()
+      ?.totalMedalsAllCountries;
+    const ids = this.dataService.dashboardInfos()?.ids;
     if (
-      !canvas || countries.length === 0 || totalMedals.length === 0
+      !canvas || !countries || !totalMedals || !ids
     ) {
       return;
     }
-    this.pieChart?.destroy();
+    // this.pieChart?.dispose();
     this.buildPieChart(
       canvas,
       countries,
       totalMedals,
+      ids,
     );
   });
 
-  readonly countries = computed<string[]>(() =>
-    this.dataService.olympics().map((olympic: Olympic) => olympic.country)
+  readonly overviewStats = computed<StatItem[]>(() => {
+    const dashboardInfos = this.dataService.dashboardInfos();
+    if (!dashboardInfos) {
+      return [];
+    }
+    return [
+      { label: "Number of countries", value: dashboardInfos.totalCountries },
+      { label: "Number of JOs", value: dashboardInfos.maxParticipations },
+    ];
+  });
+
+  readonly isEmpty = computed(() =>
+    this.dataService.dashboardInfos()?.countries.length === 0
   );
-
-  readonly totalCountries = computed<number>(() =>
-    this.dataService.olympics().length
-  );
-
-  readonly totalJOs = computed<number>(() =>
-    this.dataService.olympics().reduce(
-      (max: number, country: Olympic) =>
-        Math.max(max, country.participations.length),
-      0,
-    )
-  );
-
-  readonly totalMedals = computed(() =>
-    this.dataService.olympics().map((olympic: Olympic) =>
-      olympic.participations.reduce((
-        prevValue: number,
-        participation: Participation,
-      ) => {
-        return prevValue + participation.medalsCount;
-      }, 0)
-    )
-  );
-
-  readonly overviewStats = computed<StatItem[]>(() => [
-    { label: "Number of countries", value: this.totalCountries() },
-    { label: "Number of JOs", value: this.totalJOs() },
-  ]);
-
-  public error!: string;
 
   ngOnInit() {
-    this.dataService.loadOlympics();
+    this.dataService.loadDashboardData();
   }
 
   private destroyPieChart() {
     if (this.pieChart) {
-      this.pieChart.destroy();
+      this.pieChart.dispose();
       this.pieChart = undefined;
     }
   }
@@ -99,49 +84,67 @@ export class HomeComponent implements OnInit {
   }
 
   buildPieChart(
-    canvas: HTMLCanvasElement,
+    canvas: HTMLDivElement,
     countries: string[],
-    sumOfAllMedalsYears: number[],
+    totalMedals: number[],
+    ids: number[],
   ) {
-    this.pieChart = new Chart(canvas, {
-      type: "pie",
-      data: {
-        labels: countries,
-        datasets: [{
-          label: "Medals",
-          data: sumOfAllMedalsYears,
-          backgroundColor: [
-            "#0b868f",
-            "#adc3de",
-            "#7a3c53",
-            "#8f6263",
-            "orange",
-            "#94819d",
-          ],
-          hoverOffset: 4,
-        }],
+    const chart = echarts.init(canvas);
+    chart.setOption({
+      tooltip: {
+        trigger: "item",
+        backgroundColor: "#04838f",
+        borderColor: "#04838f",
+        textStyle: { color: "#fff" },
+        formatter: "<div style='text-align:center'>{b}<br/>🏅 {c}</div>",
       },
-      options: {
-        onClick: (e) => {
-          if (!e.native || !this.pieChart) {
-            return;
-          }
-          const points = this.pieChart.getElementsAtEventForMode(
-            e.native,
-            "point",
-            { intersect: true },
-            true,
-          );
-          if (points.length === 0) {
-            return;
-          }
-          const firstPoint = points[0];
-          const countryName = this.pieChart.data.labels?.[firstPoint.index];
-          if (countryName) {
-            void this.router.navigate(["country", countryName]);
-          }
+      series: [
+        {
+          type: "pie",
+          radius: "65%",
+          data: countries.map((name, i) => ({
+            name,
+            value: totalMedals[i],
+            id: ids?.[i],
+          })),
+          label: { fontSize: 16, color: "#000" },
+          labelLine: { length: 20, length2: 60 },
         },
-      },
+      ],
     });
+
+    const maxIndex = totalMedals.indexOf(Math.max(...totalMedals));
+
+    const showMaxTooltip = () =>
+      chart.dispatchAction({
+        type: "showTip",
+        seriesIndex: 0,
+        dataIndex: maxIndex,
+      });
+
+    showMaxTooltip();
+
+    chart.on("globalout", showMaxTooltip);
+
+    chart.on("click", { seriesType: "pie" }, (params) => {
+      const { id } = params.data as { id: number };
+      this.router.navigate(["/country", id]);
+    });
+
+    const observer = new ResizeObserver(() => {
+      const isSmall = canvas.clientWidth < 767;
+      chart.resize();
+      chart.setOption({
+        series: [
+          {
+            label: { show: !isSmall },
+            labelLine: { show: !isSmall },
+            radius: isSmall ? "80%" : "65%",
+          },
+        ],
+      });
+      showMaxTooltip();
+    });
+    observer.observe(canvas);
   }
 }

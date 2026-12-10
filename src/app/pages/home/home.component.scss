@@ -1,3 +1,30 @@
-#DashboardPieChart {
-  max-height: 500px;
+.chart-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 280px;
+  height: clamp(280px, 55vh, 500px);
+  padding: 0 12px;
+  box-sizing: border-box;
+}
+
+.chart {
+  width: 95%;
+  height: 100%;
+  min-width: 0;
+}
+
+/* Tablette */
+@media (min-width: 767px) {
+  .chart {
+    width: 75%;
+  }
+}
+
+/* Desktop */
+@media (min-width: 1024px) {
+  .chart {
+    width: 50%;
+  }
 }

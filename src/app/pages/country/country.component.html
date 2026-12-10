@@ -1,15 +1,15 @@
-<div>
-  @if (isLoading()) {
-    <div class="spinner-wrapper">
-      <div class="spinner" role="status" aria-label="Chargement en cours"></div>
-    </div>
-  } @else if (isError()) {
-    <div class="center">
-      <h2>
-        Ces données sont actuellement indisponible, veuillez réessayer plus tard
-      </h2>
-    </div>
-  } @else {
+@if (isLoading()) {
+  <div class="spinner-wrapper">
+    <div class="spinner" role="status" aria-label="Chargement en cours"></div>
+  </div>
+} @else if (isError()) {
+  <app-generic-info
+    title="Erreur à l'obtention des données"
+    description="Veuillez réessayer plus tard."
+    icon="error_outline"
+  />
+} @else {
+  <div>
     <app-header [title]="titlePage()" [stats]="countryStats()"></app-header>
     <div class="chart-container wrapper-container">
       <div class="container">
@@ -17,9 +17,8 @@
         <h2>Dates</h2>
       </div>
     </div>
-  }
-
-  <div class="center">
-    <a routerLink="">Retourner au dashboard</a>
+    <div class="center">
+      <a routerLink="">Retourner au dashboard</a>
+    </div>
   </div>
-</div>
+}

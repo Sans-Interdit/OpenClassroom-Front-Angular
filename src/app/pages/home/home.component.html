@@ -1,19 +1,26 @@
-<h2>Olympic games app</h2>
-<hr />
-<div class="content">
-  @if (isLoading()) {
-    <div class="spinner-wrapper">
-      <div class="spinner" role="status" aria-label="Chargement en cours"></div>
-    </div>
-  } @else if (isError()) {
-    <div class="center">
-      <h2>
-        Ces données sont actuellement indisponible, veuillez réessayer plus tard
-      </h2>
-    </div>
-  } @else {
+@if (isLoading()) {
+  <div class="spinner-wrapper">
+    <div class="spinner" role="status" aria-label="Chargement en cours"></div>
+  </div>
+} @else if (isError()) {
+  <app-generic-info
+    title="Erreur à l'obtention des données"
+    description="Veuillez réessayer plus tard."
+    icon="error_outline"
+  />
+} @else if (isEmpty()) {
+  <app-generic-info
+    title="Données manquantes"
+    description="Aucune données pour cette recherche."
+    icon="inbox"
+  />
+} @else {
+  <h2>Olympic games app</h2>
+  <hr />
+  <div class="content">
     <app-header [title]="titlePage" [stats]="overviewStats()"></app-header>
-
-    <canvas #pieChartCanvas id="DashboardPieChart"></canvas>
-  }
-</div>
+    <div class="chart-wrapper">
+      <div class="chart" #pieChartContainer id="DashboardPieChart"></div>
+    </div>
+  </div>
+}

@@ -10,10 +10,9 @@ const routes: Routes = [
     component: HomeComponent,
   },
   {
-    path : 'country/:countryName',
+    path : 'country/:countryId',
     component : CountryComponent
   },
-
   {
     path : 'not-found',
     component : NotFoundComponent

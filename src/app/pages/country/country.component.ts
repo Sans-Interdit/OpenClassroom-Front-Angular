@@ -4,7 +4,6 @@ import {
   effect,
   ElementRef,
   inject,
-  OnInit,
   signal,
   viewChild,
 } from "@angular/core";
@@ -12,10 +11,8 @@ import { ActivatedRoute, Router } from "@angular/router";
 import { StatItem } from "../../models/view-model/stat-item";
 import Chart from "chart.js/auto";
 import { DataService } from "../../services/data.service";
-import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { distinctUntilChanged, map } from "rxjs";
-import { Olympic } from "../../models/entities/olympic";
-import { Participation } from "../../models/entities/participation";
 
 @Component({
   selector: "app-country",
@@ -54,7 +51,7 @@ export class CountryComponent {
     if (this.isError()) {
       return;
     }
-    
+
     if (!this.isLoading() && !country) {
       this.router.navigate(["/not-found"]);
       return;
